@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Vulnerability Scanner - Professional Edition</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* FIX 1: Add spacing between badges and download button */
+    .scan-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .badges {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 0;
+    }
+    .download-pdf {
+      margin-top: 0 !important;
+    }
+
+    /* FIX 2: Payment modal UPI options styling */
+    .upi-options {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .upi-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .upi-option:hover {
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+    }
+    .upi-option img {
+      width: 48px;
+      height: 48px;
+    }
+    .upi-option-text {
+      flex: 1;
+    }
+    .upi-option h4 {
+      margin: 0 0 4px 0;
+      color: #111827;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .upi-option p {
+      margin: 0;
+      color: #6b7280;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<script>
+  (function () {
+    const link = document.getElementById("header-login");
+    const avatar = document.getElementById("login-avatar");
+    const text = document.getElementById("login-text");
+
+    try {
+      const stored = localStorage.getItem("userInfo");
+      if (!stored) return;
+
+      const user = JSON.parse(stored);
+      const name = user.name || user.email || "";
+      if (!name) return;
+
+      // Build initials: first letter of first and last words, uppercased
+      const parts = name.trim().split(/\s+/);
+      let initials = "";
+      if (parts.length === 1) {
+        initials = parts[0][0].toUpperCase();
+      } else {
+        initials =
+          (parts[0][0] || "").toUpperCase() +
+          (parts[parts.length - 1][0] || "").toUpperCase();
+      }
+
+      avatar.textContent = initials;
+      text.textContent = "Account";
+
+      // Clicking avatar can go to admin or main login
+      if (user.is_admin) {
+        link.href = "/admin";
+      } else {
+        link.href = "/login";
+      }
+    } catch (e) {
+      console.error("Failed to load user initials:", e);
+    }
+  })();
+</script>
+
+<body class="home-page">
+  <div class="app-container">
+    <!-- Top bar with title and login -->
+    <header class="app-header">
+      <div class="logo-side">
+  <img src="threatLens.png" alt="ThreatLens" class="app-logo" />
+  <div class="logo-text">
+    <h1>ThreatLens</h1>
+    <p class="tagline">Professional Edition · Active Probing & Discovery</p>
+  </div>
+</div>
+
+
+      <a href="/login" class="login-link" id="header-login" aria-label="Login">
+        <span class="login-avatar" id="login-avatar"></span>
+        <span class="login-text" id="login-text">Login</span>
+      </a>
+    </header>
+
+    <!-- Two-column layout -->
+    <div class="plans-layout">
+      <!-- LEFT: Free plan (your working scanner) -->
+      <main class="scanner-card plan-card plan-free">
+        <div class="plan-header">
+          <span class="plan-badge">Free</span>
+          <span class="plan-subtitle">Run 3 basic security scans per user</span>
+        </div>
+
+        <label for="url-input" class="input-label">Enter website URL</label>
+        <input
+          type="url"
+          id="url-input"
+          class="url-input"
+          placeholder="https://example.com"
+        />
+
+        <!-- Advanced options -->
+      <!-- Advanced options -->
+<div class="toggle-auth" id="toggle-auth">
+  + Advanced Options (Auth, Cookies, Login)
+</div>
+
+<div class="auth-section" id="auth-section" style="display: none;">
+  <h3>Authentication (Optional)</h3>
+
+  <!-- Bearer token -->
+  <input
+    type="text"
+    id="bearer-token"
+    class="auth-input"
+    placeholder="Bearer Token (optional)"
+  />
+
+  <!-- Cookies -->
+  <input
+    type="text"
+    id="cookies"
+    class="auth-input"
+    placeholder="Cookies (optional)"
+  />
+  <p class="auth-hint">
+    Use tokens or cookies to scan authenticated areas of your app.
+  </p>
+
+  <!-- Login flow (form-based auth) -->
+  <h4 class="auth-subtitle" style="margin-top:10px;">Login flow (optional)</h4>
+
+  <label class="input-label">Login URL</label>
+  <input
+    type="text"
+    id="login-url"
+    class="auth-input"
+    placeholder="https://example.com/login"
+  />
+
+  <div class="auth-grid">
+    <div>
+      <label class="input-label">Username</label>
+      <input
+        type="text"
+        id="login-username"
+        class="auth-input"
+        placeholder="demo@example.com"
+      />
+    </div>
+    <div>
+      <label class="input-label">Password</label>
+      <input
+        type="password"
+        id="login-password"
+        class="auth-input"
+        placeholder="••••••••"
+      />
+    </div>
+  </div>
+</div>
+
+        <button id="scan-button" class="scan-button">Start Scan</button>
+        <button id="cancel-button" class="cancel-button">Cancel Scan</button>
+
+        <!-- Progress -->
+        <div class="progress-container" id="progress-container">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <p id="progress-info" class="progress-info">Initializing scan...</p>
+        <p id="scan-message" class="hidden">🔍 Scanning… please wait</p>
+
+        <!-- RESULTS SUMMARY - WHERE SPACING FIX APPLIES -->
+        <div class="scan-summary" id="scan-summary" style="display: none;">
+          <div class="summary-header">
+            <h3>Scan Complete!</h3>
+            <p>Scanned: <span id="scanned-url"></span></p>
+          </div>
+          <div class="badges" id="severity-badges">
+            <!-- Dynamically populated by JS -->
+          </div>
+          <button id="download-pdf" class="download-pdf">📥 Download PDF Report</button>
+        </div>
+
+        <!-- Free plan feature bullets -->
+        <div class="card-divider"></div>
+        <ul class="plan-feature-list">
+          <li>Detects SQL Injection and Cross‑Site Scripting (XSS)</li>
+          <li>Finds common security misconfigurations</li>
+          <li>Scans open ports & basic services</li>
+          <li>Ideal for hobby projects and small sites</li>
+        </ul>
+      </main>
+
+      <!-- RIGHT: Premium / Pro plan (UI only) -->
+      <aside class="scanner-card plan-card plan-premium">
+        <div class="plan-header">
+          <span class="plan-badge badge-premium">Premium</span>
+          <span class="plan-subtitle">
+            Full coverage scanning with advanced reporting
+          </span>
+        </div>
+
+        <!-- Big title like right screenshot -->
+        <h2 class="premium-title">Professional Security Scanner</h2>
+        <p class="premium-tagline">
+          Async processing · Industry‑grade checks · Team ready
+        </p>
+
+        <!-- Price or highlight block -->
+        <div class="premium-price">
+          <span class="price-main">$29</span>
+          <span class="price-period">/month</span>
+        </div>
+
+        <p class="premium-highlight">
+          Includes authenticated crawling, deep spidering, and exportable PDF
+          reports for your compliance workflows.
+        </p>
+
+        <div class="card-divider"></div>
+
+        <!-- Detailed bullets like "We check for / sample report" -->
+        <div class="premium-columns">
+          <div class="premium-column">
+            <h3 class="premium-subheading">We check for</h3>
+            <ul class="premium-list">
+              <li>SQL Injection, XSS & CSRF</li>
+              <li>Authentication & session issues</li>
+              <li>Security misconfigurations & missing headers</li>
+              <li>Open ports, services & TLS problems</li>
+              <li>Information disclosure & debug endpoints</li>
+            </ul>
+          </div>
+          <div class="premium-column">
+            <h3 class="premium-subheading">Sample report</h3>
+            <ul class="premium-list severity-list">
+              <li><span class="sev sev-high"></span> High: SQL Injection detected</li>
+              <li>
+                <span class="sev sev-med"></span> Medium: Missing security headers
+              </li>
+              <li>
+                <span class="sev sev-low"></span> Low: Information disclosure
+              </li>
+            </ul>
+            <p class="premium-note">
+              Export results as PDF or JSON and share with your team.
+            </p>
+          </div>
+        </div>
+
+        <button id="upgrade-btn" class="premium-upgrade-btn" style="z-index: 1000;">
+  Upgrade to Premium →
+</button>
+
+
+        <p class="premium-footer-note">
+          No credit card required for trial · Cancel anytime
+        </p>
+      </aside>
+    </div>
+
+    <!-- Bottom meta strip similar to screenshot text line -->
+    <section class="plans-meta">
+      <p>
+        Includes automated crawling, async scanning, and manual verification
+        recommendations. Use alongside your existing penetration testing
+        workflow.
+      </p>
+    </section>
+
+    <footer class="app-footer">
+      <p>© 2026 Web Vulnerability Scanner · All rights reserved</p>
+    </footer>
+
+    <script src="index.js"></script>
+  </div>
+
+  <!-- PREMIUM UPI PAYMENT MODAL - FIXED WITH GOOGLE PAY & PHONEPE IMAGES -->
+  <div class="payment-modal" id="paymentModal">
+    <div class="payment-backdrop" onclick="closeModal()"></div>
+    <div class="payment-card" id="paymentCardContent">
+      <div style="text-align: center; padding: 24px;">
+        <h3 style="margin-bottom: 16px; color: #111827;">Choose Payment Method</h3>
+        <p style="color: #6b7280; margin-bottom: 24px;">
+          Complete your Premium upgrade securely
+        </p>
+        
+        <!-- UPI OPTIONS WITH IMAGES -->
+        <!-- Replace the UPI options section with this -->
+<!-- ✅ PERFECT UPI PAYMENT MODAL - COPIES DIRECTLY -->
+<div class="payment-modal" id="paymentModal">
+  <div class="payment-backdrop" onclick="closeModal()"></div>
+  <div class="payment-card" id="paymentCardContent">
+    <div style="text-align: center; padding: 32px 24px;">
+      <!-- Close button -->
+      <button onclick="closeModal()" style="
+        position: absolute; top: 20px; right: 24px; 
+        background: none; border: none; font-size: 28px; 
+        cursor: pointer; color: #94a3b8; font-weight: bold;
+        width: 40px; height: 40px; border-radius: 50%; 
+        display: flex; align-items: center; justify-content: center;
+        transition: all 0.2s ease;" title="Close">×</button>
+      
+      <h2 style="margin-bottom: 16px; color: #f1f5f9; font-size: 28px; font-weight: 700;">
+        Choose Payment Method
+      </h2>
+      <p style="color: #94a3b8; font-size: 16px; margin-bottom: 32px;">
+        Unlock Premium Scanner - <strong style="color: #60a5fa;">₹29/month</strong>
+      </p>
+      
+      <!-- ✅ FIXED UPI OPTIONS - PROPER onclick -->
+      <div class="upi-options" style="max-width: 400px; margin: 0 auto;">
+        <!-- Google Pay -->
+        <div class="upi-option" onclick="selectPayment('googlepay')" style="cursor: pointer;">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/3/32/Google_Pay_%28G%29_logo.svg" 
+               alt="Google Pay" style="width: 56px; height: 56px;">
+          <div class="upi-option-text" style="flex: 1;">
+            <h4 style="margin: 0 0 4px 0; color: #f1f5f9; font-size: 18px;">Google Pay</h4>
+            <p style="margin: 0; color: #94a3b8; font-size: 15px;">Fast & secure UPI</p>
+          </div>
+        </div>
+        
+        <!-- PhonePe -->
+        <div class="upi-option" onclick="selectPayment('phonepe')" style="cursor: pointer;">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/0/0c/PhonePe_Logo_2016-Present.png" 
+               alt="PhonePe" style="width: 56px; height: 56px; border-radius: 8px;">
+          <div class="upi-option-text" style="flex: 1;">
+            <h4 style="margin: 0 0 4px 0; color: #f1f5f9; font-size: 18px;">PhonePe</h4>
+            <p style="margin: 0; color: #94a3b8; font-size: 15px;">Bank UPI wallet</p>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Cancel -->
+      <button onclick="closeModal()" style="
+        margin-top: 28px; padding: 14px 28px; background: rgba(71, 85, 105, 0.3); 
+        border: 1px solid rgba(71, 85, 105, 0.5); border-radius: 12px; 
+        cursor: pointer; color: #e2e8f0; font-size: 16px; font-weight: 500;
+        transition: all 0.2s ease;">
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+
+        
+        <button onclick="closeModal()" style="
+          margin-top: 24px; 
+          padding: 12px 24px; 
+          background: #f3f4f6; 
+          border: none; 
+          border-radius: 8px; 
+          cursor: pointer;
+        ">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS FUNCTIONS FOR MODAL -->
+  <script>
+function closeModal() {
+  document.getElementById('paymentModal').style.display = 'none';
+}
+
+function selectPayment(method) {
+  // ✅ STEP 1: Show confirmation with BACK button
+  document.getElementById('paymentCardContent').innerHTML = `
+    <div style="text-align: center; padding: 32px 24px;">
+      <button onclick="closeModal()" style="
+        position: absolute; top: 20px; right: 20px; 
+        background: none; border: none; font-size: 24px; 
+        cursor: pointer; color: #6b7280;" 
+        title="Go Back">❌</button>
+      
+      <img src="https://upload.wikimedia.org/wikipedia/commons/3/32/Google_Pay_%28G%29_logo.svg" 
+           alt="${method}" style="width: 64px; height: 64px; margin-bottom: 16px;">
+      
+      <h3 style="color: #111827; margin-bottom: 8px;">Confirm Payment</h3>
+      <p style="color: #6b7280; font-size: 16px; margin-bottom: 24px;">
+        ₹29/month via ${method === 'googlepay' ? 'Google Pay' : 'PhonePe'}
+      </p>
+      
+      <div style="background: #f8fafc; padding: 20px; border-radius: 12px; margin-bottom: 24px; text-align: left;">
+        <p><strong>✅ Premium Features:</strong></p>
+        <p style="font-size: 14px; color: #374151; margin: 4px 0;">
+        • limited scans<br>
+        • PDF reports<br>
+        • Authenticated crawling<br>
+        • 30-day money back
+        </p>
+      </div>
+      
+      <button onclick="proceedToUPI('${method}')" style="
+        width: 100%; padding: 16px; background: #10b981; 
+        color: white; border: none; border-radius: 12px; 
+        font-size: 18px; font-weight: 600; cursor: pointer;
+        margin-bottom: 16px;">✅ Pay ₹29 Now</button>
+      
+      <button onclick="closeModal()" style="
+        width: 100%; padding: 12px; background: #f3f4f6; 
+        border: 1px solid #d1d5db; border-radius: 8px; 
+        cursor: pointer; color: #374151;">← Cancel & Go Back</button>
+    </div>
+  `;
+}
+
+function proceedToUPI(method) {
+  // ✅ STEP 2: Backend integration + UPI redirect
+  fetch('/api/activate-premium', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      // Add your auth token here from localStorage
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      // ✅ Redirect to actual UPI payment (your backend generates this)
+      const upiUrl = data.upi_url || `upi://pay?pa=yourapp@paytm&am=29&tn=Premium%20Scanner`;
+      window.open(upiUrl, '_blank');
+      
+      // Auto-close modal after 2 seconds
+      setTimeout(closeModal, 2000);
+      alert('✅ Payment initiated! Check UPI app.');
+    } else {
+      alert('❌ Payment setup failed. Try again.');
+    }
+  })
+  .catch(() => {
+    // Fallback demo UPI link
+    const demoUpi = method === 'googlepay' 
+      ? 'upi://pay?pa=test@paytm&am=29&tn=Demo'
+      : 'upi://pay?pa=test@phonepe&am=29&tn=Demo';
+    window.open(demoUpi, '_blank');
+    closeModal();
+  });
+}
+
+// Rest of your existing JS...
+document.addEventListener('DOMContentLoaded', function() {
+  const upgradeBtn = document.getElementById('upgrade-btn');
+  if (upgradeBtn) {
+    upgradeBtn.onclick = function(e) {
+      e.preventDefault();
+      document.getElementById('paymentModal').style.display = 'flex';
+    };
+  }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Vulnerability Scanner</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="home-page">
+    <div class="app-container">
+        <header class="app-header">
+            <h1>Web Vulnerability Scanner</h1>
+            <p class="tagline">Quickly check your website for common security issues.</p>
+        </header>
+
+        <main class="scanner-card">
+            <label for="url-input" class="input-label">Enter website URL</label>
+            <input
+                type="url"
+                id="url-input"
+                class="url-input"
+                placeholder="https://example.com"
+            />
+            <button id="scan-button" class="scan-button">Scan</button>
+            <p id="scan-message" class="hidden">🔍 Scanning… please wait</p>
+
+            <!-- Results box: we keep title in its own element -->
+            <div id="results-box" class="hidden results-card">
+                <h3>Scan Results</h3>
+                <div id="results-list"></div>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>Hackathon Prototype · Frontend + Flask backend</p>
+        </footer>
+
+        <!-- Script at the end of body so elements exist -->
+        <script src="script.js"></script>
+    </div>
+</body>
+</html>

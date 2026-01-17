@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Threat‑Lens Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body class="login-page">
+  <div class="login-shell">
+    <!-- Left: brand + pitch -->
+    <section class="login-side login-side-left">
+      <div class="login-brand">
+        <div class="login-logo-circle">
+          <span class="login-logo-lock">🔒</span>
+        </div>
+        <div>
+          <h1 class="login-title">Threat‑Lens</h1>
+          <p class="login-subtitle">Industry‑grade web vulnerability scanner</p>
+        </div>
+      </div>
+
+      <div class="login-highlights">
+        <h2>Secure your surface</h2>
+        <ul>
+          <li>Authenticated crawling and session‑aware checks</li>
+          <li>Deep probing for injection, XSS and SSRF</li>
+          <li>Exportable reports for audits and compliance</li>
+        </ul>
+      </div>
+
+      <div class="login-meta">
+        <p>Use only on assets you have explicit permission to test.</p>
+      </div>
+    </section>
+
+    <!-- Right: auth panel -->
+    <section class="login-side login-side-right">
+      <div class="login-panel">
+        <h2 class="login-panel-title" id="form-title">Sign in to continue</h2>
+        <p class="login-panel-desc" id="form-subtitle">
+          Use your account to track scans, enforce limits and access reports.
+        </p>
+
+        <!-- Google login (optional) -->
+        <button id="google-login" class="login-button login-button-google">
+          <span class="login-button-icon">G</span>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="login-divider">
+          <span>or</span>
+        </div>
+
+        <!-- Toggle between Sign in and Register -->
+        <div class="login-toggle-row">
+          <button id="tab-signin" class="login-tab login-tab-active">
+            Sign in
+          </button>
+          <button id="tab-register" class="login-tab">
+            Register
+          </button>
+        </div>
+
+        <!-- Sign in form -->
+        <div id="signin-form" class="login-form">
+          <label class="login-label" for="login-email">Work email</label>
+          <input
+            id="login-email"
+            type="email"
+            autocomplete="email"
+            class="login-input"
+            placeholder="you@company.com"
+          />
+
+          <div class="login-label-row">
+            <label class="login-label" for="login-password">Password</label>
+            <button id="forgot-password" type="button" class="login-link-inline">
+              Forgot?
+            </button>
+          </div>
+          <div class="login-password-wrapper">
+            <input
+              id="login-password"
+              type="password"
+              autocomplete="current-password"
+              class="login-input"
+              placeholder="••••••••"
+            />
+            <button type="button" class="pw-toggle" aria-label="Toggle password visibility">Show</button>
+          </div>
+
+          <button id="email-login" class="login-button login-button-primary">
+            Sign in
+          </button>
+
+          <!-- OTP reset block -->
+          <div id="otp-section" class="login-otp hidden">
+            <p class="login-otp-title">Reset password</p>
+            <p class="login-otp-text">
+              Enter the 6‑digit code sent to your email and a new password.
+            </p>
+            <input
+              id="otp-code"
+              class="login-input"
+              placeholder="6‑digit OTP"
+            />
+            <div class="login-password-wrapper">
+              <input
+                id="new-password"
+                type="password"
+                class="login-input"
+                placeholder="New password"
+              />
+             <button type="button" class="pw-toggle" aria-label="Toggle password visibility">Show</button>
+            </div>
+            <button id="reset-password" class="login-button login-button-secondary">
+              Set new password
+            </button>
+          </div>
+        </div>
+
+        <!-- Register form -->
+        <div id="register-form" class="login-form hidden">
+          <label class="login-label" for="signup-name">Full name</label>
+          <input
+            id="signup-name"
+            type="text"
+            class="login-input"
+            placeholder="John Doe"
+          />
+
+          <label class="login-label" for="signup-email">Work email</label>
+          <input
+            id="signup-email"
+            type="email"
+            class="login-input"
+            placeholder="new.user@company.com"
+          />
+
+          <label class="login-label" for="signup-password">Password</label>
+          <div class="login-password-wrapper">
+            <input
+              id="signup-password"
+              type="password"
+              class="login-input"
+              placeholder="Create a strong password"
+            />
+           <button type="button" class="pw-toggle" aria-label="Toggle password visibility">Show</button>
+          </div>
+
+          <label class="login-label" for="signup-password-confirm">
+            Confirm password
+          </label>
+          <div class="login-password-wrapper">
+            <input
+              id="signup-password-confirm"
+              type="password"
+              class="login-input"
+              placeholder="Re‑enter password"
+            />
+            <button type="button" class="pw-toggle" aria-label="Toggle password visibility">Show</button>
+          </div>
+
+          <button id="email-signup" class="login-button login-button-primary">
+            Create account
+          </button>
+        </div>
+
+        <p class="login-footer">
+          Back to scanner?
+          <a href="/" class="login-link-inline">Return to main page</a>
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>

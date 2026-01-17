@@ -1,0 +1,231 @@
+/* Admin layout */
+body.admin-page {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.admin-shell {
+  max-width: 1160px;
+  width: 100%;
+  padding: 28px 32px 32px;
+}
+
+/* Top header */
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.admin-title-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-logo-pill {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 0, #22c55e 0, #020617 60%);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.65);
+}
+
+.admin-logo-icon {
+  font-size: 1.2rem;
+}
+
+.admin-main-title {
+  font-size: 1.5rem;
+  letter-spacing: 0.06em;
+}
+
+.admin-subtitle {
+  font-size: 0.9rem;
+  color: #9ca3af;
+}
+
+/* Search box */
+.admin-search-block {
+  min-width: 260px;
+}
+
+.admin-search-input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 999px;
+  border: 1px solid #374151;
+  background: radial-gradient(circle at top, #020617 0, #020617 60%);
+  color: #e5e7eb;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.admin-search-input::placeholder {
+  color: #6b7280;
+}
+
+/* Stat cards */
+.admin-stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.admin-stat-card {
+  border-radius: 18px;
+  padding: 16px 18px;
+  border: 1px solid rgba(31, 41, 55, 0.9);
+  background: radial-gradient(circle at top left, #020617 0, #020617 55%, #000 100%);
+  box-shadow: 0 22px 55px rgba(15, 23, 42, 0.9),
+    0 0 0 1px rgba(15, 23, 42, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-scans {
+  border-left: 3px solid #38bdf8;
+}
+
+.stat-users {
+  border-left: 3px solid #22c55e;
+}
+
+.admin-stat-label {
+  font-size: 0.82rem;
+  color: #9ca3af;
+}
+
+.admin-stat-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.admin-stat-meta {
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+/* Panel + table */
+.admin-panel {
+  border-radius: 20px;
+  padding: 18px 18px 16px;
+  border: 1px solid rgba(31, 41, 55, 0.9);
+  background: radial-gradient(circle at top left, #020617 0, #020617 60%, #000 100%);
+  box-shadow: 0 22px 60px rgba(15, 23, 42, 0.95),
+    0 0 0 1px rgba(15, 23, 42, 0.8);
+}
+
+.admin-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.admin-panel-header h2 {
+  font-size: 1rem;
+}
+
+.admin-panel-desc {
+  font-size: 0.85rem;
+  color: #9ca3af;
+  margin-bottom: 10px;
+}
+
+.admin-link-inline {
+  font-size: 0.83rem;
+  color: #60a5fa;
+  text-decoration: none;
+}
+
+/* Table */
+.admin-table-wrapper {
+  margin-top: 6px;
+  border-radius: 14px;
+  border: 1px solid #111827;
+  background: rgba(15, 23, 42, 0.85);
+  overflow: hidden;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.admin-table thead {
+  background: linear-gradient(
+    to right,
+    rgba(15, 23, 42, 0.95),
+    rgba(17, 24, 39, 0.95)
+  );
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #020617;
+}
+
+.admin-table th {
+  font-weight: 500;
+  color: #9ca3af;
+}
+
+.admin-table tbody tr:nth-child(even) {
+  background: rgba(15, 23, 42, 0.85);
+}
+
+.admin-table tbody tr:nth-child(odd) {
+  background: rgba(15, 23, 42, 0.65);
+}
+
+.admin-table tbody tr:hover {
+  background: rgba(30, 64, 175, 0.35);
+}
+
+/* Status pill example (optional if you later add classes) */
+.admin-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.status-completed {
+  background: rgba(22, 163, 74, 0.22);
+  color: #4ade80;
+}
+
+.status-running {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+}
+
+.status-failed {
+  background: rgba(239, 68, 68, 0.25);
+  color: #fca5a5;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .admin-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .admin-stats-row {
+    grid-template-columns: 1fr;
+  }
+}

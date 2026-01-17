@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Scan Results - Web Vulnerability Scanner</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background-color: #3b82f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s ease;
+        }
+        .back-button:hover {
+            background-color: #2563eb;
+        }
+        
+        .app-header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #1f2937;
+            padding-bottom: 20px;
+        }
+
+        .results-header {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #1f2937;
+            border-radius: 8px;
+        }
+        
+        .scanned-url {
+            font-size: 18px;
+            font-weight: bold;
+            color: #60a5fa;
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+        
+        .scan-summary {
+            color: #9ca3af;
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 12px;
+            margin-right: 8px;
+            margin-top: 10px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .result-item:hover .severity-badge {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .severity-high {
+            background-color: #fca5a5;
+            color: #7f1d1d;
+        }
+        .severity-medium {
+            background-color: #fcd34d;
+            color: #78350f;
+        }
+        .severity-low {
+            background-color: #bbf7d0;
+            color: #166534;
+        }
+        .severity-info {
+            background-color: #bfdbfe;
+            color: #1e3a8a;
+        }
+
+        #results-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 15px;
+        }
+
+        .result-item {
+            background-color: rgba(31, 41, 55, 0.8);
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #374151;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .result-item:hover::before {
+            left: 100%;
+        }
+
+        .result-item:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            border-color: #4f46e5;
+            background-color: rgba(31, 41, 55, 1);
+        }
+
+        .result-item.vulnerable {
+            border-left-color: #ef4444;
+            border-color: #7f1d1d;
+        }
+
+        .result-item.vulnerable:hover {
+            border-left-color: #dc2626;
+            border-color: #dc2626;
+            box-shadow: 0 15px 40px rgba(239, 68, 68, 0.2);
+        }
+
+        .result-item.secure {
+            border-left-color: #10b981;
+            border-color: #064e3b;
+        }
+
+        .result-item.secure:hover {
+            border-left-color: #059669;
+            border-color: #059669;
+            box-shadow: 0 15px 40px rgba(16, 185, 129, 0.2);
+        }
+
+        .result-item.info {
+            border-left-color: #60a5fa;
+            border-color: #1e3a8a;
+        }
+
+        .result-item.info:hover {
+            border-left-color: #3b82f6;
+            border-color: #3b82f6;
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.2);
+        }
+
+        .result-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #e5e7eb;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .result-item:hover .result-title {
+            color: #60a5fa;
+        }
+        
+        .result-detail {
+            font-size: 13px;
+            color: #d1d5db;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            transition: color 0.3s ease;
+        }
+
+        .result-item:hover .result-detail {
+            color: #f3f4f6;
+        }
+        
+        .result-meta {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .result-item:hover .result-meta {
+            color: #d1d5db;
+        }
+
+        .results-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #1f2937;
+            text-align: center;
+        }
+
+        /* Details panel */
+        #vuln-details {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 8px;
+            border: 1px solid #1f2937;
+            display: none;
+        }
+        #vuln-details h2 {
+            margin-bottom: 10px;
+            color: #e5e7eb;
+        }
+        #vuln-details p {
+            margin: 6px 0;
+        }
+        #vuln-severity {
+            color: #fca5a5;
+        }
+        #vuln-endpoint {
+            color: #93c5fd;
+        }
+        #vuln-remediation {
+            color: #bbf7d0;
+        }
+        #vuln-request {
+            margin-top: 10px;
+            background: #020617;
+            color: #d1d5db;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            overflow-x: auto;
+        }
+        #vuln-confidence {
+            color: #fde68a;
+        }
+        #vuln-evidence {
+            color: #d1d5db;
+            font-size: 12px;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>Scan Results</h1>
+            <p class="tagline">Security vulnerabilities detected</p>
+        </header>
+
+        <main>
+            <a href="/" class="back-button">← Back to Scanner</a>
+
+            <div class="results-header">
+                <div class="scanned-url" id="scanned-url">Scanning...</div>
+                <p class="scan-summary" id="scan-summary">Loading results...</p>
+
+                <!-- New download PDF button -->
+                <button id="download-pdf" class="back-button" type="button">
+                    Download PDF Report
+                </button>
+            </div>
+
+            <div id="results-list"></div>
+
+            <!-- Details panel -->
+           <div id="vuln-details">
+                <h2 id="vuln-title"></h2>
+                <p id="vuln-severity"></p>
+                <p id="vuln-confidence"></p>
+                <p id="vuln-endpoint"></p>
+                <p id="vuln-detail"></p>
+                <p id="vuln-remediation"></p>
+                <p id="vuln-evidence"></p>
+                <pre id="vuln-request"></pre>
+            </div>
+
+
+            <div class="results-footer">
+                <a href="/" class="back-button">← Scan Another Website</a>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>Hackathon Prototype · Frontend + Flask backend</p>
+        </footer>
+
+        <script src="results.js"></script>
+
+        <!-- Script to wire the PDF button -->
+        <script>
+          // Read scan_id from URL: results.html?scan_id=XXXX
+          const params = new URLSearchParams(window.location.search);
+          const scanId = params.get("scanid") || params.get("scan_id");  // FIXED: both formats
+
+
+          const btn = document.getElementById("download-pdf");
+          if (btn) {
+            if (!scanId) {
+                btn.disabled = true;
+                btn.textContent = "PDF not available (no scan ID)";
+                document.getElementById('results-list').innerHTML = '<p style="text-align:center;color:#9ca3af;">No scan ID found. <a href="/">Scan again</a></p>';
+            } else {
+                 btn.addEventListener("click", () => {
+                window.open(`/api/scan/${scanId}/report`, "_blank");
+  });
+}
+
+          }
+        </script>
+    </div>
+</body>
+</html>
